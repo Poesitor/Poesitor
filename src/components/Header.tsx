@@ -5,7 +5,20 @@ const Header = () => {
   return (
     <header>
       <Link href={"/"}>
-        <Image src={"/logo.svg"} width={200} height={100} alt="Poesitor logo" />
+        <Image
+          src={"/poesitor-logo-dark.svg"}
+          width={200}
+          height={100}
+          alt="Poesitor logo"
+          className="logo-dark"
+        />
+        <Image
+          src={"/poesitor-logo-light.svg"}
+          width={200}
+          height={100}
+          alt="Poesitor logo"
+          className="logo-light"
+        />
       </Link>
     </header>
   );

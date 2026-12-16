@@ -12,10 +12,28 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Light mode: show dark logo */
+.logo-dark {
+  display: block;
+}
+
+.logo-light {
+  display: none;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+  }
+
+  /* Dark mode: show light logo */
+  .logo-dark {
+    display: none;
+  }
+
+  .logo-light {
+    display: block;
   }
 }
 
