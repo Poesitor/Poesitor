@@ -10,14 +10,16 @@ const Header = () => {
           width={200}
           height={100}
           alt="Poesitor logo"
-          className="logo-dark"
+          className="logo-dark h-auto"
+          loading="eager"
         />
         <Image
           src={"/poesitor-logo-dark.svg"}
           width={200}
           height={100}
           alt="Poesitor logo"
-          className="logo-light"
+          className="logo-light h-auto"
+          loading="eager"
         />
       </Link>
     </header>
