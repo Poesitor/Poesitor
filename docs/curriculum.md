@@ -2,7 +2,7 @@
 
 The destination is [plans/poesitor-blog.md](plans/poesitor-blog.md). The route is **ship early and level up live**: chapters follow what you need to learn first, Poesitor goes live in chapter 1, and every chapter after that upgrades the live site toward the plan. Some early pieces get replaced later (posts stored as files → database → API → editor). Doing those replacements is part of the lesson.
 
-How to use it: each session starts with `/coach`. Task titles below are outlines. The coach turns each one into a task card sized to one ~90-minute session, and splits it if it's too big. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
+How to use it: each session starts with `/coach`. Task titles below are outlines. The coach splits each one into bite-sized tasks (one outcome, about 10–20 minutes, several per session) in the progress file, and gives them to you one step at a time. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
 
 Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–10 months in total. Poesitor is live after Ch 1.
 

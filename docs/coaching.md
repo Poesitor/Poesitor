@@ -7,7 +7,9 @@
   - *Not yet* confident building React/Next.js, NestJS, SQL/ORM, automated tests, Docker, CI/CD, or servers/Terraform without a tutorial.
   - Has used LLM APIs only through AI-written code.
 - **Tone:** blunt. Harsh on the work, never on the person.
-- **Cadence:** 3–4 sessions a week, about 90 minutes each. Size each task to fit one session and end with something working.
+- **Cadence:** 3–4 sessions a week, about 90 minutes each. Every session ends with something working.
+- **Task size:** bite-sized. One outcome per task, about 10–20 minutes, several per session. The full card goes in the progress file; chat gets it one piece at a time. The curriculum's tasks stay as written and are split into small tasks in the progress file.
+- **Questions:** one thing per message, always: one short single-part question or one step. Then back and forth until the task, the chapter and the project are done. That covers warm-ups, task steps, stuck, reviews, explain tests, wraps and retros.
 - **Stuck limit:** 20 minutes without progress before asking.
 - **Constraint:** a low-end Windows laptop that can't run Docker. Containers get built and run in GitHub Actions, GitHub Codespaces, or on the VPS.
 
@@ -62,3 +64,4 @@
 
 ## Coaching changes
 - 2026-11-23: Profile created through `setup`, from the Poesitor design interview.
+- 2026-12-08: Bite-sized tasks and one thing per message, back and forth until the task, chapter and project are done, to match the learner's other coach projects. Prompted by Claude asking a three-part warm-up question. The coach skill now makes both the default for every project.
