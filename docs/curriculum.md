@@ -2,9 +2,9 @@
 
 The destination is [plans/poesitor-blog.md](plans/poesitor-blog.md). The route is **ship early and level up live**: chapters follow what you need to learn first, Poesitor goes live in chapter 1, and every chapter after that upgrades the live site toward the plan. Some early pieces get replaced later (posts stored as files → database → API → editor). Doing those replacements is part of the lesson.
 
-How to use it: each session starts with `/coach`. Task titles below are outlines. The coach splits each one into bite-sized tasks (one outcome, about 10–20 minutes, several per session) in the progress file, and gives them to you one step at a time. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
+How to use it: each session starts with `/coach` and opens with building. A task is done when it works on the live site: you push, and the URL shows it. The explaining comes afterwards, and is checked properly once per chapter, in the explain test. Task titles below are outlines. The coach splits each one into bite-sized tasks (one outcome, about 10–20 minutes, several per session) in the progress file, and gives them to you one step at a time. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
 
-Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–10 months in total. Poesitor is live after Ch 1.
+Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–10 months in total. Poesitor went live on 2026-12-16, partway through Ch 1, and every push to `main` updates it.
 
 ---
 
@@ -18,7 +18,7 @@ Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–1
 - 1.4 **First tests:** set up Vitest and test the loader: valid post, missing field, duplicate slug within a topic, sort order, drafts excluded.
 - 1.5 **Post pages:** dynamic `/[topic]/[slug]` routes, static generation, a proper 404 for unknown slugs, safe Markdown rendering.
 - 1.6 **Topic sections:** `/[topic]` landing pages, topic config (name, description, accent colour), accent colour through CSS variables, navigation.
-- 1.7 **Ship it:** a Vercel project, a production deploy, a title template ("· Poesitor by Abdulazeem Bakare"), publish your first real post and share the link.
+- 1.7 **Ship the first post:** a title template ("· Poesitor by Abdulazeem Bakare"), publish your first real post and share the link. *(The Vercel project and the first production deploy were done early, on 2026-12-16. Coach note: the learner's mobile network blocks some Vercel addresses, and their hosts-file fix works only on their own laptop. Before the link is shared, they decide whether readers need a custom domain or another host.)*
 
 **Chapter done when:** the site is live; it has at least 1 real post; `/topic/slug` works; unknown paths show a 404 page; loader tests pass; you can explain every file in the repo.
 
