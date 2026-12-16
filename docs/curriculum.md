@@ -2,7 +2,7 @@
 
 The destination is [plans/poesitor-blog.md](plans/poesitor-blog.md). The route is **ship early and level up live**: chapters follow what you need to learn first, Poesitor goes live in chapter 1, and every chapter after that upgrades the live site toward the plan. Some early pieces get replaced later (posts stored as files → database → API → editor). Doing those replacements is part of the lesson.
 
-How to use it: each session starts with `/coach` and opens with building. A task is done when it works on the live site: you push, and the URL shows it. The explaining comes afterwards, and is checked properly once per chapter, in the explain test. Task titles below are outlines. The coach splits each one into bite-sized tasks (one outcome, about 10–20 minutes, several per session) in the progress file, and gives them to you one step at a time. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
+How to use it: each session starts with `/coach` and opens with building. A task is done when it works on the live site: you push, and the URL shows it. The explaining comes afterwards, and is checked properly once per chapter, in the explain test. Each task that touches the UI also carries one design move from [plans/design-principles.md](plans/design-principles.md). In the game layer, a chapter is a level, a task is a quest, and the explain test is the level's boss. Task titles below are outlines. The coach splits each one into bite-sized tasks (one outcome, about 10–20 minutes, several per session) in the progress file, and gives them to you one step at a time. Cards get thinner as you go: **full cards** in Ch 1–3, **partial** in Ch 4–7, **goal + done-when only** in Ch 8–11, and **you write your own cards** in Ch 12–14.
 
 Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–10 months in total. Poesitor went live on 2026-12-16, partway through Ch 1, and every push to `main` updates it.
 
@@ -28,7 +28,7 @@ Rough pace: at about 5 hours a week, each chapter takes 2–3 weeks, about 8–1
 
 - 2.1 Per-post metadata and auto-generated preview images in the topic colour
 - 2.2 RSS per topic, sitemap, robots, JSON-LD (`Person`, `BlogPosting`)
-- 2.3 Design tokens, typography scale, dark mode, responsive layout
+- 2.3 Design tokens, typography scale, dark mode, responsive layout *(turns the scales from [plans/design-principles.md](plans/design-principles.md) into tokens)*
 - 2.4 About (with the *poesitor* definition), Work with me (a `mailto` link until Ch 10), and Projects (Markdown for now)
 - 2.5 Share buttons (X / LinkedIn share links, copy link) with UTM tags
 - 2.6 Playwright: the first end-to-end tests (home → topic → post, 404), plus axe accessibility checks
