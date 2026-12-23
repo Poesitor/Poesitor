@@ -1,9 +1,9 @@
 # Poesitor — Blog Plan
 
-> Status: design settled through a planning interview on 2026-11-23. Nothing built yet.
+> Status: design settled through a planning interview on 2026-11-23, reviewed on 2026-12-22, and built the same day on the branch `feat/final-version` (see `## As built` at the end).
 > Author: Abdulazeem Bakare · Brand: **Poesitor**
 >
-> **This is the destination, not the build order.** Poesitor is built by hand as a coached learning project. The route is [../curriculum.md](../curriculum.md): *ship early, level up live*. It goes live in chapter 1 as a simple Next.js site and is upgraded chapter by chapter. That **overrides** decision 8's "full custom admin from day one" and the "walking skeleton" first milestone below (decided 2026-11-23).
+> **2026-12-22: coaching is off.** Claude builds Poesitor, and Abdulazeem writes the posts and learns in other projects. The decisions below were re-checked in a grilling session; the results are in `## Decisions (2026-12-22 review)`, which overrides anything earlier, and `## As built` records where the build differs. The old coached route, [../curriculum.md](../curriculum.md), is kept only for reference.
 
 ## What & why
 
@@ -136,3 +136,81 @@ Vercel free tier · VPS ≈ €8–15/mo · Neon free tier to start · domain �
 - **Initial topic list, accent colours, and the reaction set.**
 - **The list of custom editor blocks for v1** (e.g. code, image, gallery, audio, YouTube, callout, link embed).
 - **Weekly time budget.** There's no deadline. Draft 3–5 posts while building so the site launches with content.
+
+## Decisions (2026-12-22 review)
+
+> Settled in a grilling session on 2026-12-22, after coaching ended and before Claude builds the full version. **Where this section disagrees with anything above, this section wins.**
+
+### Direction
+1. **Writing first.** The posts bring in the opportunities, and the code serves readers and the author. The repo is no longer meant as a showcase of hand-built DevOps. *Replaces the "why" of 8, and 9, 10, 14 and 29–32.*
+2. **One Next.js app on managed services:** Vercel, plus Neon Postgres with Drizzle. No NestJS API, VPS, Docker, Traefik, Terraform, Redis/BullMQ or monorepo. Vercel preview deployments stay.
+3. **Budget: free tiers plus the domain** (about $10–15 a year), with OpenAI usage on top and capped. Upgrade a service only when a limit actually bites.
+4. **Domain: poesitor.com.** Its availability hasn't been checked and it hasn't been bought. Point the apex A record at `76.76.21.21`, the Vercel address that loads on the author's mobile network (the default Vercel address does not).
+
+### Authoring
+5. **A custom admin, with posts in the database.** Chosen over Markdown in git (Claude's recommendation) for writing from the phone, scheduling and rich blocks. Tiptap editor, with posts stored as Tiptap JSON (13 stands).
+6. **The admin lives at `/admin` in the same app.** *Replaces the subdomain in 24.*
+7. **Sign in with GitHub**, allowing only the author's account, matched on GitHub's numeric user ID (it survives a username change). GitHub handles recovery. *Replaces 24: no passkeys, backup codes or SSH recovery.* Every admin page, route handler and server action checks the session on the server; a proxy or middleware is never the only guard.
+8. **Blocks at launch:** headings, lists, links, quotes, code (highlighted with Shiki), single images, YouTube, **image gallery** and **link preview cards**. No audio and no callouts. *Replaces the audio and waveform parts of 12.*
+9. **Link cards are captured once, when pasted.** The admin fetches the title, description and image (refusing private and internal addresses), copies the image into storage, and the card stays editable. Readers never trigger a fetch.
+10. **Media on Vercel Blob** (free tier; check its limits before building), served through `next/image`. *Replaces Neon Object Storage in 12.*
+11. **Scheduled publishing:** a GitHub Actions workflow calls a protected publish endpoint every 15 minutes (Vercel Hobby cron runs only once a day). Publishing is idempotent and revalidates the affected pages. *Replaces 14.*
+
+### Features
+12. **No comments or reactions at launch.** 18–21 and their entities are kept for later.
+13. **No newsletter at launch.** RSS only (site-wide and per topic, already built). Resend sends only the Work with me alert to the author. *Defers 27 and most of 15.*
+14. **AI: wave 1 moderation, for the Work with me form only, plus the wave 2 copilot.** The copilot suggests titles, the excerpt, tags and a social post for each platform. **It never rewrites the author's prose.** Wave 3 waits until there are 10–15 published posts. Every OpenAI call is server-side in one module, and moderation fails closed (`pending`).
+15. **No analytics.** That drops the UTM tags on share links. Share buttons (X, LinkedIn, copy link) stay. *Replaces Umami in 34 and the UTM part of 25.*
+16. **Pages:** Home, topics, posts, About, Work with me, and Projects (5 stands). Work with me is a form whose messages are moderated, then land in an admin inbox and trigger an email alert. About and the Work with me intro are editable in the admin, and projects are managed there.
+
+### Process
+17. **Code reaches production through PRs the author merges.** Claude builds each phase on a branch, CI runs, and Vercel gives a preview backed by its own Neon branch. The author checks the preview and merges.
+18. **Quality bar (35, trimmed):**
+    - Unit tests: slugs, redirects, scheduling, the import.
+    - Integration tests against a Neon branch.
+    - Playwright end-to-end tests: write → schedule → publish; the admin refusing signed-out and wrong users; contact form → moderation.
+    - axe accessibility checks, and a small moderation eval.
+    - Required on every PR: lint, type-check and tests.
+19. **Markdown v0 → database cutover.** The Markdown v0 goes live now, so writing starts at once. At cutover, an import script moves the Markdown posts into the database under the same `/topic/slug` URLs, and the Markdown loader is deleted. The cutover ships only once the admin can write and publish.
+
+### Decided by Claude (veto any)
+- Neon connected through Vercel's integration, so each preview gets its own database branch.
+- Topics move into the database, seeded from `content/topics.json`.
+- Rate limits stored in Postgres (no Redis).
+- Auth library chosen at build time.
+- An OpenAI spend cap of $5/month, set as a project budget, plus a per-IP rate limit on the contact form.
+- Sentry free tier for errors.
+- An external uptime monitor is optional.
+
+### Open questions
+- Is poesitor.com available? If not, choose again before email is set up.
+- Free-tier limits to verify when each piece is built: Vercel Blob, Resend, and Neon branches per preview.
+- OpenAI models for moderation and the copilot: chosen at build time.
+- The author's content: the About text, what Work with me says the author is open to, and the projects list.
+- Comments, the newsletter, audio and wave 3: revisit after 10–15 posts.
+
+### The author's steps (accounts and money)
+Buy poesitor.com and add it to Vercel, create the Neon database (Vercel marketplace), create a GitHub OAuth app, set up a Resend account with its DNS records, add an OpenAI key with a budget, create a Vercel Blob store, and optionally a Sentry account. Claude gives exact steps when a phase needs them.
+
+### Build order
+0. **Now:** push the Markdown v0 so writing starts.
+1. **Core:** switch to the domain; Neon and the Drizzle schema (topics, posts, tags, redirects, pages, projects, contact messages); the admin with GitHub sign-in; the Tiptap editor with the basic blocks; drafts, preview, publish, redirects on rename and scheduling; import the Markdown posts and cut over; CI.
+2. **Media:** images on Vercel Blob, the gallery, link cards.
+3. **Pages:** About, Work with me (moderation, inbox, email alert), Projects.
+4. **Copilot.**
+5. **Sharing and monitoring:** per-post preview images in the topic colour, share buttons, Sentry.
+
+## As built (2026-12-22)
+
+> Where the build differs from the decisions above. **This section wins.**
+
+- **19, the Markdown v0, never shipped.** The author chose to finish the full version first, so there is no import or cutover. Build order step 0 was dropped, along with the import's unit test in 18.
+- **Previews share the production database (replaces 17 and the first "Decided by Claude" item).** `npm run build` runs migrations only on production deploys and skips them on preview deploys, so an unmerged pull request can never change the production schema. A preview of a change that needs a new migration may error until it's merged. CI tests every pull request against its own throwaway Postgres instead.
+- **Images are plain `<img>` tags (replaces "served through `next/image`" in 10).** Uploads are resized (1600 px), compressed to WebP and given a blur placeholder when they're uploaded, so they skip Vercel's image optimisation and its free-tier quota.
+- **No auth library.** GitHub OAuth is two short route handlers (`src/app/api/auth/github/`), and the session is a signed cookie (jose, HS256). `src/proxy.ts` redirects signed-out visitors, and every page and action checks the session again (7 stands).
+- **Moderation's "fails closed" state is called `unchecked` (14).** The message is kept, shown in the inbox as "not screened", and still triggers the email alert. Spam and abuse are kept, but don't trigger an email.
+- **Topics are seeded from `src/db/seed-topics.json`** into an empty database.
+- **Tests (18):** rules for posts, topics, rate limits and contact screening run in Vitest against PGlite, an in-memory Postgres, with the real migrations. Playwright covers write → publish → rename → unpublish, schedule → cron → live, previews, sign-in refusal, the contact form → inbox, topics and pages. CI runs lint, types, Vitest, a build and Playwright on every pull request. **Not built yet:** axe accessibility checks and the moderation eval.
+- **Deferred:** Sentry and an uptime monitor. Add them once the site is live and has readers.
+- **Local development needs no Docker:** `npm run db:local` runs Postgres from the `embedded-postgres` package.
+
