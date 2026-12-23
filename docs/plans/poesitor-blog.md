@@ -1,6 +1,6 @@
 # Poesitor — Blog Plan
 
-> Status: design settled through a planning interview on 2026-11-23, reviewed on 2026-12-22, and built the same day on the branch `feat/final-version` (see `## As built` at the end).
+> Status: design settled through a planning interview on 2026-11-23, reviewed on 2026-12-22, and built the same day on the branch `feat/final-version` (see `## As built` at the end). Merged in PR #1 and live on poesitor.com since 2026-12-23.
 > Author: Abdulazeem Bakare · Brand: **Poesitor**
 >
 > **2026-12-22: coaching is off.** Claude builds Poesitor, and Abdulazeem writes the posts and learns in other projects. The decisions below were re-checked in a grilling session; the results are in `## Decisions (2026-12-22 review)`, which overrides anything earlier, and `## As built` records where the build differs. The old coached route, [../curriculum.md](../curriculum.md), is kept only for reference.
@@ -213,4 +213,6 @@ Buy poesitor.com and add it to Vercel, create the Neon database (Vercel marketpl
 - **Tests (18):** rules for posts, topics, rate limits and contact screening run in Vitest against PGlite, an in-memory Postgres, with the real migrations. Playwright covers write → publish → rename → unpublish, schedule → cron → live, previews, sign-in refusal, the contact form → inbox, topics and pages. CI runs lint, types, Vitest, a build and Playwright on every pull request. **Not built yet:** axe accessibility checks and the moderation eval.
 - **Deferred:** Sentry and an uptime monitor. Add them once the site is live and has readers.
 - **Local development needs no Docker:** `npm run db:local` runs Postgres from the `embedded-postgres` package.
+- **Domain and DNS (2026-12-23; replaces the A record in 4, and 28).** poesitor.com is registered, with its DNS on Cloudflare (DNS only, no proxy). Vercel didn't accept the `76.76.21.21` A record there, so both the apex and `www` use Vercel's per-project CNAME. `poesitor.com` is the main domain and `www` redirects to it. If the site stops loading on the author's mobile network, check these records first (see `docs/setup.md`, step 1).
+- **The GitHub OAuth app allows several redirect URIs.** GitHub's form now accepts up to 10, so the "one callback address" limit no longer applies. Only `https://poesitor.com/api/auth/github/callback` is registered.
 

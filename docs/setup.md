@@ -28,19 +28,23 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ## 1. The domain
 
 1. Check that **poesitor.com** is free and buy it from any registrar (Cloudflare, Porkbun and Namecheap are all fine).
-2. In Vercel, open **Settings → Domains**, add `poesitor.com`, and also add `www.poesitor.com` set to redirect to `poesitor.com`.
-3. At your registrar, add these DNS records:
-   - `A` record, name `@`, value `76.76.21.21`. This is Vercel's address that works on your mobile network.
-   - `CNAME` record, name `www`, value `cname.vercel-dns.com`.
-4. Wait until Vercel shows both domains as valid. It can take from a few minutes to a few hours.
+2. In Vercel, open **Settings → Domains** and add `poesitor.com` and `www.poesitor.com`.
+3. Make `poesitor.com` the main domain. Vercel may set it up the other way round, so check: edit `www.poesitor.com` to **redirect to `poesitor.com`**, and edit `poesitor.com` to serve Production with no redirect. This matters for two things:
+   - **Canonical links.** Vercel builds them from the shortest domain, so a site served on `www` would point search engines at a redirect.
+   - **Sign-in.** The site sends GitHub the address you're on, so it has to match the redirect address in step 4.
+4. At your registrar, add the DNS records Vercel shows for each domain. If your DNS is on Cloudflare, set each record to **DNS only** (grey cloud). The orange cloud gets in the way of Vercel's certificate.
+5. Wait until Vercel shows both domains as valid. It can take from a few minutes to a few hours.
 
 Vercel then uses poesitor.com for canonical links, the sitemap and the RSS feeds automatically.
+
+Your mobile network blocks some of Vercel's addresses, and which ones changes over time. `76.76.21.21` is the only address that has worked in every test, but Vercel didn't accept it as the main record when the domain was set up in December 2026, so the domain uses the records Vercel suggested. If poesitor.com stops loading on mobile data but works elsewhere, check these records first.
 
 ## 2. The database
 
 1. In Vercel, open **Storage → Create Database → Neon** (Postgres) and choose the free plan.
 2. Connect it to the Poesitor project for **Production and Preview**. Vercel adds `DATABASE_URL` for you.
 3. If Neon offers a separate database branch for each preview deployment, leave that off. Previews share the production database and never change its structure: migrations run only on production deploys.
+4. If Neon offers its own sign-in (Neon Auth, or "managed Better Auth"), leave that off too. The site has its own GitHub sign-in (steps 3 and 4).
 
 The first production deploy after this creates the tables and the eight starting topics.
 
@@ -55,10 +59,12 @@ The first production deploy after this creates the tables and the eight starting
 2. Fill in:
    - Application name: `Poesitor admin`
    - Homepage URL: `https://poesitor.com`
-   - Authorization callback URL: `https://poesitor.com/api/auth/github/callback`
-3. Create it, copy the **Client ID** into `GITHUB_CLIENT_ID`, then **Generate a new client secret** and copy it into `GITHUB_CLIENT_SECRET`.
+   - Application description: leave it empty
+   - Redirect URI: `https://poesitor.com/api/auth/github/callback`
+   - Leave **Allow wildcard matching**, **Enable Device Flow** and **Expire user access tokens** off. The site uses GitHub's token once, to read your account number, and then discards it.
+3. Click **Register application** and copy the **Client ID** into `GITHUB_CLIENT_ID`. Then click **Generate a new client secret** and copy it into `GITHUB_CLIENT_SECRET`. GitHub shows the secret only once.
 
-An OAuth app has a single callback address, so signing in works on poesitor.com only, not on preview deployments. To sign in before the domain is ready, use your `*.vercel.app` address as the callback for now and change it later.
+Signing in works only on the addresses listed under **Redirect URIs** (up to 10). To sign in somewhere else, such as your `*.vercel.app` address, add `https://<that address>/api/auth/github/callback` as another redirect URI. Preview deployments get a new address each time, so sign in on poesitor.com instead.
 
 ## 5. Image uploads
 
