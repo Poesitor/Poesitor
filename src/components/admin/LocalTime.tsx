@@ -9,7 +9,7 @@ const subscribe = () => () => {};
  * Anything that depends on the browser's timezone waits for it, so the
  * server's UTC render and the browser's local render never disagree.
  */
-export function useHydrated(): boolean {
+function useHydrated(): boolean {
   return useSyncExternalStore(
     subscribe,
     () => true,

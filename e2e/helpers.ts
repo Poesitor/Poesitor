@@ -63,7 +63,3 @@ export async function deletePost(page: Page, title: string): Promise<void> {
   await page.getByRole("button", { name: "Delete post" }).click();
   await page.waitForURL(/\/admin$/);
 }
-
-export function cronSecret(): string {
-  return requireEnv("CRON_SECRET");
-}

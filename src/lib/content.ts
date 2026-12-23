@@ -5,9 +5,9 @@ import { getDb, schema } from "@/db";
 import type { DocNode } from "./doc/types";
 import type { Topic } from "./topics";
 
-// What readers see. Every read is cached with a tag and kept until the admin or
-// the scheduler changes something and refreshes that tag, so reader pages are
-// static and readers never wait on the database.
+// What readers see. Every read is cached with a tag and kept until the admin
+// changes something and refreshes that tag, so reader pages are static and
+// readers never wait on the database.
 
 export const TAGS = {
   posts: "posts",

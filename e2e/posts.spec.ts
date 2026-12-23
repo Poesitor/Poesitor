@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cronSecret, deletePost, MARK, newPost, signIn, stamp, withDb, writePost } from "./helpers";
+import { deletePost, MARK, newPost, signIn, stamp, writePost } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await signIn(context, baseURL!);
@@ -23,7 +23,7 @@ test("write, publish, rename, unpublish and delete a post", async ({ page }) => 
   await writePost(page, { title, body: "The first words of a test post.", excerpt: "A post written by the end-to-end tests." });
   await expect(page.getByText("Saved", { exact: false }).first()).toBeVisible({ timeout: 10_000 });
 
-  await page.getByRole("button", { name: "Publish now" }).click();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByText("Published. It's live now.")).toBeVisible();
 
   // Readers see it straight away: on its own page, the home page and the feed.
@@ -60,36 +60,16 @@ test("write, publish, rename, unpublish and delete a post", async ({ page }) => 
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);
 });
 
-test("a scheduled post goes live when the scheduler runs", async ({ page }) => {
-  const id = stamp();
-  const title = `${MARK} Scheduled ${id}`;
+test("posts go live only by publishing", async ({ page }) => {
+  const title = `${MARK} Publish only ${stamp()}`;
   await newPost(page, "Music");
-  await writePost(page, { title, body: "Written now, published later.", excerpt: "A scheduled test post." });
-  await page.getByRole("button", { name: "Schedule" }).click();
-  await expect(page.getByText(/^Scheduled for/)).toBeVisible();
-  expect((await page.request.get(`/music/e2e-scheduled-${id}`)).status()).toBe(404);
-
-  // The scheduler refuses callers without the secret.
-  expect((await page.request.post("/api/cron/publish")).status()).toBe(401);
-
-  // Move the publish time into the past instead of waiting a day.
-  await withDb((client) =>
-    client.query("update posts set publish_at = now() - interval '1 minute' where title = $1", [title]),
-  );
-  const run = await page.request.post("/api/cron/publish", { headers: { Authorization: `Bearer ${cronSecret()}` } });
-  expect(run.status()).toBe(200);
-  expect((await run.json()).published).toContain(`/music/e2e-scheduled-${id}`);
-
-  const live = await page.goto(`/music/e2e-scheduled-${id}`);
-  expect(live?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-
-  // Running it again publishes nothing new.
-  const again = await page.request.post("/api/cron/publish", { headers: { Authorization: `Bearer ${cronSecret()}` } });
-  expect((await again.json()).published).not.toContain(`/music/e2e-scheduled-${id}`);
-
+  await writePost(page, { title, body: "Written now.", excerpt: "A test post." });
+  await expect(page.getByText(/^Saved/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /schedule/i })).toHaveCount(0);
+  // The old scheduler endpoint is gone.
+  expect((await page.request.post("/api/cron/publish")).status()).toBe(404);
   await deletePost(page, title);
-  expect((await page.request.get(`/music/e2e-scheduled-${id}`)).status()).toBe(404);
 });
 
 test("previews show a draft only to the admin", async ({ page, browser, baseURL }) => {
@@ -154,7 +134,7 @@ test("headings, images and galleries survive saving and publishing", async ({ pa
   await expect(page.locator(".editor-gallery img")).toHaveCount(2);
 
   await page.getByPlaceholder("One or two sentences for post lists").fill("A post with every kind of picture.");
-  await page.getByRole("button", { name: "Publish now" }).click();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByText("Published. It's live now.")).toBeVisible();
 
   await page.goto(`/art/e2e-blocks-${id}`);
