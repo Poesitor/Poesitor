@@ -1,0 +1,31 @@
+# Puts scheduled posts live. GitHub runs this every 15 minutes (it can be a
+# few minutes late when GitHub is busy), and you can run it by hand from the
+# Actions tab. It needs:
+#   - the repository secret CRON_SECRET, the same value as on Vercel
+#   - the repository variable SITE_URL, for example https://poesitor.com
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish posts whose time has come
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then
+            # Not set up yet: skip without failing, so GitHub doesn't email a failure every 15 minutes.
+            echo "::warning::Skipped: set the CRON_SECRET secret and the SITE_URL variable (see docs/setup.md)."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 60 --retry 2 --retry-all-errors \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/publish"

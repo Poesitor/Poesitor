@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "software",
+    "name": "Software",
+    "description": "Building software: code, tools and the craft of shipping things that work.",
+    "accent": { "light": "#1d4ed8", "dark": "#60a5fa" }
+  },
+  {
+    "slug": "ai",
+    "name": "AI",
+    "description": "Artificial intelligence: how the models work, and how to build useful things with them.",
+    "accent": { "light": "#6d28d9", "dark": "#a78bfa" }
+  },
+  {
+    "slug": "business",
+    "name": "Business",
+    "description": "Products, founders, and the work of turning an idea into something people pay for.",
+    "accent": { "light": "#047857", "dark": "#34d399" }
+  },
+  {
+    "slug": "hardware",
+    "name": "Hardware",
+    "description": "Devices, electronics, and the machines everything else runs on.",
+    "accent": { "light": "#4d7c0f", "dark": "#a3e635" }
+  },
+  {
+    "slug": "music",
+    "name": "Music",
+    "description": "Making music, listening closely, and thinking about why it works.",
+    "accent": { "light": "#be123c", "dark": "#fb7185" }
+  },
+  {
+    "slug": "art",
+    "name": "Art",
+    "description": "Drawing, design, and visual ideas.",
+    "accent": { "light": "#a21caf", "dark": "#e879f9" }
+  },
+  {
+    "slug": "animation",
+    "name": "Animation",
+    "description": "Motion, characters, and the craft behind moving pictures.",
+    "accent": { "light": "#0e7490", "dark": "#22d3ee" }
+  },
+  {
+    "slug": "guitars",
+    "name": "Guitars",
+    "description": "Playing, practising, gear, and learning the instrument.",
+    "accent": { "light": "#b45309", "dark": "#fbbf24" }
+  }
+]

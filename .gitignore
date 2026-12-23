@@ -27,3 +27,14 @@ npm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database and uploads
+/.data
+/public/uploads
+
+# env example is safe to commit
+!.env.example
+
+# playwright
+/test-results
+/playwright-report
