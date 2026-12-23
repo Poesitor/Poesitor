@@ -28,6 +28,10 @@ export const topics = pgTable("topics", {
   createdAt: createdAt(),
 });
 
+// "scheduled" and publish_at are left over from scheduled publishing, which
+// was removed on 2026-12-23 (migration 0001 turned scheduled posts back into
+// drafts). Nothing reads or writes them. Drop both in a later release, once no
+// deployed code knows about them.
 export const postStatus = pgEnum("post_status", ["draft", "scheduled", "published"]);
 
 export const posts = pgTable(
@@ -47,7 +51,7 @@ export const posts = pgTable(
     content: jsonb("content").$type<DocNode>().notNull(),
     readingMinutes: integer("reading_minutes").notNull().default(1),
     status: postStatus("status").notNull().default("draft"),
-    /** When a scheduled post goes live. */
+    /** Unused: see the note on postStatus. */
     publishAt: timestamp("publish_at", { withTimezone: true }),
     /** The first time the post went live: the date readers see. Kept if it's unpublished. */
     publishedAt: timestamp("published_at", { withTimezone: true }),

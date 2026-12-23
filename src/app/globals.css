@@ -480,7 +480,7 @@ body {
   background: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 
-.status-scheduled {
+.status-new {
   background: color-mix(in srgb, #d97706 18%, transparent);
   color: #92400e;
 }
@@ -491,7 +491,7 @@ body {
 }
 
 @media (prefers-color-scheme: dark) {
-  .status-scheduled {
+  .status-new {
     color: #fbbf24;
   }
 

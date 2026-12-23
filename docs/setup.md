@@ -13,9 +13,8 @@ Every setting below goes into **Vercel → your project → Settings → Environ
 | `ADMIN_GITHUB_ID` | signing in | your GitHub account number (step 3) |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | signing in | a GitHub OAuth app (step 4) |
 | `BLOB_READ_WRITE_TOKEN` | image uploads | Vercel Blob, added for you (step 5) |
-| `CRON_SECRET` | scheduled posts | you generate it (step 6) |
-| `OPENAI_API_KEY` | the copilot and spam screening | OpenAI (step 7) |
-| `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` | the Work with me email alert | Resend (step 8) |
+| `OPENAI_API_KEY` | the copilot and spam screening | OpenAI (step 6) |
+| `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` | the Work with me email alert | Resend (step 7) |
 
 The site runs without the last two. Without OpenAI, the copilot says it isn't set up, and Work with me messages arrive marked "not screened". Without Resend, messages still land in the admin inbox; you just don't get an email.
 
@@ -64,25 +63,13 @@ An OAuth app has a single callback address, so signing in works on poesitor.com 
 
 In Vercel, open **Storage → Create → Blob**, create a store and connect it to the project. Vercel adds `BLOB_READ_WRITE_TOKEN`. Images are resized and compressed before they're stored, so the free allowance goes a long way.
 
-## 6. Scheduled posts
-
-Scheduled posts are published by a GitHub Action that runs every 15 minutes (`.github/workflows/publish-scheduled.yml`).
-
-1. Generate a random `CRON_SECRET` and add it to Vercel.
-2. In GitHub, open the repository's **Settings → Secrets and variables → Actions**:
-   - On the **Secrets** tab, add `CRON_SECRET` with the same value.
-   - On the **Variables** tab, add `SITE_URL` with the value `https://poesitor.com` (no slash at the end).
-3. To check it, open **Actions → Publish scheduled posts → Run workflow**. A green run means it's working.
-
-GitHub can run scheduled jobs a few minutes late when it's busy, so a post scheduled for 9:00 can go live at about 9:05. The Action also stops running if the repository has no activity for 60 days; GitHub emails you first, and one click turns it back on.
-
-## 7. OpenAI
+## 6. OpenAI
 
 1. On platform.openai.com, create a project called Poesitor and an API key for it. Put the key in `OPENAI_API_KEY`.
 2. In the project's **Limits**, set a monthly budget of **$5**. Poesitor uses a small model, and the only public route to it (the Work with me form) is rate-limited, so normal use costs cents.
 3. Optional: `OPENAI_MODEL` picks the model. The default is `gpt-5-mini`.
 
-## 8. Email alerts for Work with me
+## 7. Email alerts for Work with me
 
 1. On resend.com, add the domain `poesitor.com` and add the DNS records Resend shows you at your registrar. Wait until Resend marks the domain verified.
 2. Create an API key with sending access and put it in `RESEND_API_KEY`.
@@ -90,7 +77,7 @@ GitHub can run scheduled jobs a few minutes late when it's busy, so a post sched
 
 Replying to an alert email replies to the person who wrote, because the alert sets their address as Reply-To.
 
-## 9. Check it
+## 8. Check it
 
 After the redeploy:
 

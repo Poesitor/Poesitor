@@ -39,7 +39,6 @@ jobs:
       # Test-only values: nothing here is a real secret.
       AUTH_SECRET: ci-only-auth-secret-that-is-long-enough-for-hs256
       ADMIN_GITHUB_ID: "1"
-      CRON_SECRET: ci-only-cron-secret
     steps:
       - uses: actions/checkout@v4
 

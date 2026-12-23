@@ -1,4 +1,6 @@
-import { eq } from "drizzle-orm";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db";
 import { posts, redirects } from "@/db/schema";
@@ -8,10 +10,8 @@ import {
   deletePost,
   getAdminPost,
   PostError,
-  publishDuePosts,
   publishPost,
   savePost,
-  schedulePost,
   unpublishPost,
 } from "./posts";
 
@@ -186,44 +186,16 @@ describe("redirects", () => {
   });
 });
 
-describe("scheduling", () => {
-  it("refuses a time in the past", async () => {
+describe("removing scheduled publishing", () => {
+  it("turns a post left scheduled back into a draft", async () => {
     const id = await draft();
-    await expect(schedulePost(db, id, later(-1), t0)).rejects.toThrow(/future/);
-  });
+    await db.update(posts).set({ status: "scheduled", publishAt: later(30) }).where(eq(posts.id, id));
 
-  it("refuses to schedule a post that's already live", async () => {
-    const id = await draft();
-    await publishPost(db, id, t0);
-    await expect(schedulePost(db, id, later(60), t0)).rejects.toThrow(/already live/);
-  });
+    const migration = readFileSync(path.resolve(__dirname, "../../../drizzle/0001_unschedule_posts.sql"), "utf8");
+    for (const statement of migration.split("--> statement-breakpoint")) await db.execute(sql.raw(statement));
 
-  it("publishes a scheduled post once its time comes, with that time as its date", async () => {
-    const id = await draft();
-    await schedulePost(db, id, later(30), t0);
-
-    expect(await publishDuePosts(db, later(29))).toEqual([]);
-    expect(await publishDuePosts(db, later(31))).toEqual([{ id, path: "/music/scales" }]);
-
-    const post = await getAdminPost(db, id);
-    expect(post?.status).toBe("published");
-    expect(post?.publishedAt).toEqual(later(30));
-    expect(post?.publishAt).toBeNull();
-  });
-
-  it("publishes each post exactly once, however often the scheduler runs", async () => {
-    const id = await draft();
-    await schedulePost(db, id, later(30), t0);
-    const runs = await Promise.all([publishDuePosts(db, later(31)), publishDuePosts(db, later(31))]);
-    const again = await publishDuePosts(db, later(45));
-    expect(runs.flat().filter((post) => post.id === id)).toHaveLength(1);
-    expect(again).toEqual([]);
-  });
-
-  it("leaves drafts alone", async () => {
-    const id = await draft();
-    await publishDuePosts(db, later(60));
     const [row] = await db.select().from(posts).where(eq(posts.id, id));
     expect(row.status).toBe("draft");
+    expect(row.publishAt).toBeNull();
   });
 });

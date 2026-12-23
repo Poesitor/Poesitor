@@ -11,7 +11,6 @@ import {
   PostError,
   publishPost,
   savePost,
-  schedulePost,
   unpublishPost,
 } from "@/lib/admin/posts";
 import { requireAdmin } from "@/lib/auth";
@@ -70,11 +69,6 @@ export async function savePostAction(id: number, input: unknown): Promise<PostAc
 export async function publishPostAction(id: number): Promise<PostActionResult> {
   await requireAdmin();
   return run(() => publishPost(getDb(), id), () => true);
-}
-
-export async function schedulePostAction(id: number, at: string): Promise<PostActionResult> {
-  await requireAdmin();
-  return run(() => schedulePost(getDb(), id, new Date(at)), () => false);
 }
 
 export async function unpublishPostAction(id: number): Promise<PostActionResult> {

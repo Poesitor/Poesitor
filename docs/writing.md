@@ -66,11 +66,10 @@ Under the post:
 
 The **Copilot** panel suggests titles, excerpts, tags, and posts to share on X and LinkedIn, based on what you've written. It only suggests: nothing changes until you press **Use this** or **Add these tags**, and it never touches the post itself.
 
-## Preview, publish, schedule
+## Preview and publish
 
 - **Preview** shows the post exactly as readers will see it, drafts included. Only you can open it.
-- **Publish now** puts it live straight away, on the home page, its topic page and the RSS feeds.
-- **Schedule** puts it live at the date and time you pick, in your own timezone. Scheduled posts are checked every 15 minutes, so a post can go live a few minutes after the time you set.
+- **Publish** puts it live straight away, on the home page, its topic page and the RSS feeds.
 - **Unpublish** takes a live post off the site and turns it back into a draft.
 - **Delete post** removes it for good.
 

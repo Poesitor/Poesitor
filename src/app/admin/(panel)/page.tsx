@@ -48,16 +48,16 @@ export default async function PostsPage() {
               <Link href={`/admin/posts/${post.id}`} className="min-w-0 flex-1 font-semibold hover:underline">
                 {post.title || "Untitled"}
               </Link>
-              <span className={`status-pill status-${post.status}`}>
-                {post.status === "published" ? "Live" : post.status === "scheduled" ? "Scheduled" : "Draft"}
-              </span>
+              {post.status === "published" ? (
+                <span className="status-pill status-published">Live</span>
+              ) : (
+                <span className="status-pill status-draft">Draft</span>
+              )}
               <span className="text-sm text-muted">
                 {post.topicName} ·{" "}
-                {post.status === "scheduled" && post.publishAt
-                  ? `goes live ${dateFormat.format(post.publishAt)}`
-                  : post.status === "published" && post.publishedAt
-                    ? `published ${dateFormat.format(post.publishedAt)}`
-                    : `edited ${dateFormat.format(post.updatedAt)}`}
+                {post.status === "published" && post.publishedAt
+                  ? `published ${dateFormat.format(post.publishedAt)}`
+                  : `edited ${dateFormat.format(post.updatedAt)}`}
               </span>
             </li>
           ))}

@@ -8,7 +8,6 @@ import {
   type PostActionResult,
   publishPostAction,
   savePostAction,
-  schedulePostAction,
   unpublishPostAction,
 } from "@/app/admin/_actions/posts";
 import type { EditorPost } from "@/lib/admin/editor-post";
@@ -16,22 +15,12 @@ import type { CopilotKind, CopilotSuggestion } from "@/lib/copilot";
 import { slugify } from "@/lib/doc/text";
 import type { DocNode } from "@/lib/doc/types";
 import RichEditor from "./editor/RichEditor";
-import LocalTime, { useHydrated } from "./LocalTime";
+import LocalTime from "./LocalTime";
 
 type TopicOption = { id: number; slug: string; name: string };
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error"; message: string };
 
 const AUTOSAVE_MS = 2500;
-
-/** Tomorrow at this time, as a datetime-local value in the browser's timezone. */
-function defaultScheduleValue(): string {
-  return localInputValue(new Date(Date.now() + 24 * 60 * 60 * 1000));
-}
-
-function localInputValue(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 export default function PostEditor({
   initial,
@@ -55,10 +44,6 @@ export default function PostEditor({
   const [manualSlug, setManualSlug] = useState(isPlaceholderSlug ? "" : initial.slug);
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
-  // Empty until the browser has hydrated: the default is in the author's timezone, which the server doesn't know.
-  const [scheduleAt, setScheduleAt] = useState("");
-  const hydrated = useHydrated();
-  const scheduleValue = scheduleAt || (hydrated ? defaultScheduleValue() : "");
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const version = useRef(0);
@@ -146,14 +131,6 @@ export default function PostEditor({
   };
 
   const publish = () => act("publish", () => publishPostAction(post.id), "Published. It's live now.");
-  const schedule = () => {
-    const at = new Date(scheduleValue);
-    if (Number.isNaN(at.getTime())) {
-      setMessage({ tone: "error", text: "Pick a date and time to schedule it for." });
-      return;
-    }
-    return act("schedule", () => schedulePostAction(post.id, at.toISOString()), `Scheduled for ${at.toLocaleString()}.`);
-  };
   const unpublish = () => {
     if (!window.confirm("Take this post off the site? Its link will stop working until you publish it again.")) return;
     return act("unpublish", () => unpublishPostAction(post.id), "Unpublished. It's a draft again.");
@@ -170,7 +147,7 @@ export default function PostEditor({
         <Link href="/admin" className="text-sm font-medium hover:underline">
           ← All posts
         </Link>
-        <StatusPill status={post.status} publishAt={post.publishAt} />
+        <StatusPill status={post.status} />
         <span className="text-sm text-muted" role="status">
           {saveState.kind === "saving"
             ? "Saving…"
@@ -345,30 +322,11 @@ export default function PostEditor({
           </>
         )}
         {post.status !== "published" && (
-          <>
-            {post.status === "scheduled" && post.publishAt && (
-              <p>
-                Goes live <LocalTime iso={post.publishAt} /> (checked every 15 minutes).
-              </p>
-            )}
-            <div className="flex flex-wrap items-end gap-3">
-              <button type="button" className="admin-button admin-button-primary" onClick={publish} disabled={busy !== null}>
-                {busy === "publish" ? "Publishing…" : "Publish now"}
-              </button>
-              <label className="admin-field">
-                <span>Or schedule for</span>
-                <input type="datetime-local" value={scheduleValue} onChange={(event) => setScheduleAt(event.target.value)} />
-              </label>
-              <button type="button" className="admin-button" onClick={schedule} disabled={busy !== null}>
-                {post.status === "scheduled" ? "Reschedule" : "Schedule"}
-              </button>
-              {post.status === "scheduled" && (
-                <button type="button" className="admin-button" onClick={unpublish} disabled={busy !== null}>
-                  Cancel schedule
-                </button>
-              )}
-            </div>
-          </>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="admin-button admin-button-primary" onClick={publish} disabled={busy !== null}>
+              {busy === "publish" ? "Publishing…" : "Publish"}
+            </button>
+          </div>
         )}
         <div className="border-t border-border pt-4">
           <button type="button" className="admin-button admin-button-danger" onClick={remove} disabled={busy !== null}>
@@ -380,21 +338,8 @@ export default function PostEditor({
   );
 }
 
-function StatusPill({ status, publishAt }: { status: EditorPost["status"]; publishAt: string | null }) {
-  return (
-    <span className={`status-pill status-${status}`}>
-      {status === "published" ? (
-        "Live"
-      ) : status === "scheduled" && publishAt ? (
-        <>
-          Scheduled&nbsp;
-          <LocalTime iso={publishAt} dateOnly />
-        </>
-      ) : (
-        "Draft"
-      )}
-    </span>
-  );
+function StatusPill({ status }: { status: EditorPost["status"] }) {
+  return <span className={`status-pill status-${status}`}>{status === "published" ? "Live" : "Draft"}</span>;
 }
 
 function Copilot({

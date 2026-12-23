@@ -11,8 +11,7 @@ export type EditorPost = {
   excerpt: string;
   tags: string[];
   content: DocNode;
-  status: "draft" | "scheduled" | "published";
-  publishAt: string | null;
+  status: "draft" | "published";
   publishedAt: string | null;
   updatedAt: string;
 };
@@ -27,8 +26,7 @@ export function toEditorPost(post: AdminPost): EditorPost {
     excerpt: post.excerpt,
     tags: post.tags,
     content: post.content,
-    status: post.status,
-    publishAt: post.publishAt?.toISOString() ?? null,
+    status: post.status === "published" ? "published" : "draft",
     publishedAt: post.publishedAt?.toISOString() ?? null,
     updatedAt: post.updatedAt.toISOString(),
   };

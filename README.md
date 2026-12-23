@@ -47,8 +47,7 @@ On Windows in Git Bash, run Vitest from a path with a capital drive letter (`cd 
 
 - **Reader pages** (`src/app/(site)/`) read through cached functions in `src/lib/content.ts`. Every read is cached until the admin changes something, so readers never wait on the database.
 - **The admin** (`src/app/admin/`) is behind GitHub sign-in. `src/proxy.ts` redirects anyone without a session, and every page and server action checks the session again.
-- **Post rules** (`src/lib/admin/posts.ts`): slugs are unique per topic, renaming a live post leaves a redirect, and scheduled publishing is idempotent. They're tested in `posts.test.ts`.
-- **Scheduled posts** are published by `.github/workflows/publish-scheduled.yml`, which calls `/api/cron/publish` every 15 minutes.
+- **Post rules** (`src/lib/admin/posts.ts`): slugs are unique per topic, and renaming a live post leaves a redirect. They're tested in `posts.test.ts`.
 - **Work with me** messages are validated, rate-limited per visitor in Postgres, stored, then screened by OpenAI after the response is sent. If screening fails, the message is kept and marked "not screened".
 
 ## Docs

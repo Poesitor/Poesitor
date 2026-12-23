@@ -76,7 +76,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/admin/inbo
                 <a href={`mailto:${message.email}`} className="text-sm underline underline-offset-4">
                   {message.email}
                 </a>
-                {message.status === "new" && <span className="status-pill status-scheduled">New</span>}
+                {message.status === "new" && <span className="status-pill status-new">New</span>}
                 <span className="ml-auto text-sm text-muted">{dateFormat.format(message.createdAt)}</span>
               </div>
               <p className="text-sm text-muted">

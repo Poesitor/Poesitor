@@ -1,4 +1,4 @@
-import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/db";
 import { posts, redirects, topics } from "@/db/schema";
 import { readingMinutes, SLUG_PATTERN } from "@/lib/doc/text";
@@ -11,7 +11,6 @@ import { EMPTY_DOC, type DocNode } from "@/lib/doc/types";
 // - A URL that was ever published returns the post or redirects to it.
 // - A redirect never hides a live post: publishing at a path deletes any redirect from it.
 // - (topic, slug) is unique.
-// - Publishing a scheduled post happens once, however often the scheduler runs.
 
 export class PostError extends Error {}
 
@@ -159,27 +158,16 @@ export async function publishPost(db: Db, id: number, now = new Date()): Promise
     assertPublishable(post);
     await tx
       .update(posts)
-      .set({ status: "published", publishedAt: post.publishedAt ?? now, publishAt: null, updatedAt: now })
+      .set({ status: "published", publishedAt: post.publishedAt ?? now, updatedAt: now })
       .where(eq(posts.id, id));
     await tx.delete(redirects).where(eq(redirects.fromPath, pathOf(post.topicSlug, post.slug)));
     return (await getAdminPost(tx as unknown as Db, id))!;
   });
 }
 
-export async function schedulePost(db: Db, id: number, at: Date, now = new Date()): Promise<AdminPost> {
-  if (Number.isNaN(at.getTime())) throw new PostError("That isn't a valid date and time.");
-  if (at.getTime() <= now.getTime()) throw new PostError("Pick a time in the future, or publish now.");
-  const post = await getAdminPost(db, id);
-  if (!post) throw new PostError("That post doesn't exist any more.");
-  if (post.status === "published") throw new PostError("This post is already live. Unpublish it first to schedule it.");
-  assertPublishable(post);
-  await db.update(posts).set({ status: "scheduled", publishAt: at, updatedAt: now }).where(eq(posts.id, id));
-  return (await getAdminPost(db, id))!;
-}
-
 /** Back to draft. The URL stops working; publishedAt is kept so republishing keeps the original date. */
 export async function unpublishPost(db: Db, id: number, now = new Date()): Promise<AdminPost> {
-  await db.update(posts).set({ status: "draft", publishAt: null, updatedAt: now }).where(eq(posts.id, id));
+  await db.update(posts).set({ status: "draft", updatedAt: now }).where(eq(posts.id, id));
   const post = await getAdminPost(db, id);
   if (!post) throw new PostError("That post doesn't exist any more.");
   return post;
@@ -187,32 +175,4 @@ export async function unpublishPost(db: Db, id: number, now = new Date()): Promi
 
 export async function deletePost(db: Db, id: number): Promise<void> {
   await db.delete(posts).where(eq(posts.id, id));
-}
-
-/**
- * Publishes every scheduled post whose time has come. The WHERE clause makes
- * it idempotent: a post that's already published isn't matched again, so
- * overlapping or repeated scheduler runs publish each post exactly once.
- */
-export async function publishDuePosts(db: Db, now = new Date()): Promise<{ id: number; path: string }[]> {
-  return db.transaction(async (tx) => {
-    const published = await tx
-      .update(posts)
-      .set({
-        status: "published",
-        publishedAt: sql`coalesce(${posts.publishedAt}, ${posts.publishAt})`,
-        publishAt: null,
-        updatedAt: now,
-      })
-      .where(and(eq(posts.status, "scheduled"), lte(posts.publishAt, now)))
-      .returning({ id: posts.id, slug: posts.slug, topicId: posts.topicId });
-
-    const result: { id: number; path: string }[] = [];
-    for (const post of published) {
-      const path = pathOf(await topicSlugOf(tx as unknown as Db, post.topicId), post.slug);
-      await tx.delete(redirects).where(eq(redirects.fromPath, path));
-      result.push({ id: post.id, path });
-    }
-    return result;
-  });
 }
