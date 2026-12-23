@@ -2,11 +2,29 @@ import { expect, test } from "@playwright/test";
 import { MARK, signIn, stamp } from "./helpers";
 
 test("the reader pages load", async ({ page }) => {
-  for (const path of ["/", "/software", "/about", "/projects", "/work-with-me"]) {
+  for (const path of ["/", "/software", "/about", "/projects", "/work-with-me", "/rss"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
+});
+
+test("the RSS link explains how to follow and copies the feed address", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.locator("footer").getByRole("link", { name: "RSS" }).click();
+  await expect(page).toHaveURL(/\/rss$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Follow by RSS" })).toBeVisible();
+
+  const everything = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Everything" }) });
+  const address = everything.locator("code");
+  await expect(address).toHaveText(/^https?:\/\/.+\/feed\.xml$/);
+  await everything.getByRole("button", { name: "Copy the Everything feed address" }).click();
+  await expect(everything.getByRole("button", { name: "Copy the Everything feed address" })).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await address.textContent());
+
+  const feed = await page.request.get("/feed.xml");
+  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
 });
 
 test("unknown pages are real 404s", async ({ request }) => {
