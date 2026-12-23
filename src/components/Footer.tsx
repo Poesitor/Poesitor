@@ -16,7 +16,7 @@ const Footer = () => {
       <p>
         <strong className="font-semibold text-foreground">Poesitor</strong> © <CurrentYear /> Abdulazeem Bakare
       </p>
-      <Link href="/feed.xml" className="hover:underline">
+      <Link href="/rss" className="hover:underline">
         RSS
       </Link>
     </footer>

@@ -16,6 +16,7 @@ export const RESERVED_SLUGS = new Set([
   "feed.xml",
   "projects",
   "robots.txt",
+  "rss",
   "sitemap.xml",
   "uploads",
   "work-with-me",
